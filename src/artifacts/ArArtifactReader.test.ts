@@ -777,6 +777,31 @@ it("inventories GNU long names containing a newline and reads their payloads", a
   expect(result.coverage).toEqual([{ status: "complete", limitations: [] }]);
 });
 
+it.each([1, 4, 7])(
+  "reports an ar signature cut to %i bytes as truncated",
+  async (length) => {
+    const path = await createTestTempFile(
+      "rea-ar-cut-",
+      "short.a",
+      AR_MAGIC.subarray(0, length),
+    );
+    const reader = new ArArtifactReader(path);
+    try {
+      await expect(collectEntriesWithCoverage(reader)).rejects.toMatchObject({
+        reason: "truncated",
+        parseFailure: {
+          kind: "truncated",
+          format: "ar",
+          offset: 0,
+          extent: { availableBytes: length, requiredBytes: 8 },
+        },
+      });
+    } finally {
+      await reader.close();
+    }
+  },
+);
+
 it("reports a member header cut short after the magic as truncated", async () => {
   const result = await inspect(arFile(Buffer.from("cut.o/")));
   expect(result.entries).toEqual([]);

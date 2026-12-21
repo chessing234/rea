@@ -15,6 +15,16 @@ export const arArchiveKind = (
   return undefined;
 };
 
+export const endsInsideArMagic = (
+  prefix: Uint8Array,
+  fileSize: number,
+): boolean =>
+  prefix.length > 0 &&
+  prefix.length === fileSize &&
+  prefix.length < AR_MAGIC.length &&
+  (AR_MAGIC.subarray(0, prefix.length).equals(prefix) ||
+    THIN_MAGIC.subarray(0, prefix.length).equals(prefix));
+
 const numberField = (
   text: string,
   radix: 8 | 10,

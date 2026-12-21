@@ -91,7 +91,7 @@ import {
   readDevicetreeHeader,
 } from "./firmware/devicetreeHeader.js";
 import { hasEspNvsHeader } from "./firmware/espNvsParser.js";
-import { arArchiveKind } from "./arFormat.js";
+import { arArchiveKind, endsInsideArMagic } from "./arFormat.js";
 import { hasDotnetResourcesHeader } from "./managed/dotnetResources.js";
 import { hasDebPackageHeader } from "./deb/debPackage.js";
 import { hasHermesBytecodeHeader } from "./javascript/hermesBytecode.js";
@@ -447,7 +447,10 @@ export const ARTIFACT_FORMAT_RECOGNIZERS = [
       ? { state: "recognized", format: "windows-shortcut" }
       : undefined,
   when("deb", hasDebPackageHeader),
-  when("ar", (prefix) => arArchiveKind(prefix) !== undefined),
+  ({ prefix, fileSize }) =>
+    arArchiveKind(prefix) !== undefined || endsInsideArMagic(prefix, fileSize)
+      ? { state: "recognized", format: "ar" }
+      : undefined,
   ({ prefix, fileSize }) =>
     hasDotnetResourcesHeader(prefix, fileSize)
       ? { state: "recognized", format: "dotnet-resources" }
