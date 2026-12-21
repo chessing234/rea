@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  endsInsideSqliteSignature,
   foreignHeaderPrefix,
   hasSqliteHeader,
   SQLITE_HEADER,
@@ -20,6 +21,12 @@ describe("foreignHeaderPrefix", () => {
     expect(foreignHeaderPrefix(view)).toBe(false);
     expect(hasSqliteHeader(view)).toBe(true);
     expect(hasSqliteHeader(view.subarray(0, 4))).toBe(false);
+    expect(endsInsideSqliteSignature(Buffer.from("SQLi", "latin1"), 4)).toBe(
+      true,
+    );
+    expect(endsInsideSqliteSignature(Buffer.from("SQLi", "latin1"), 8)).toBe(
+      false,
+    );
   });
 
   it("reads a full foreign header as foreign and a full header as local", () => {

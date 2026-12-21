@@ -15,6 +15,10 @@ import {
 } from "../../resources/index.js";
 import { nesContainerFormat } from "../../domain/inesContainer.js";
 import {
+  endsInsideSqliteSignature,
+  SQLITE_HEADER,
+} from "../../domain/sqliteFormat.js";
+import {
   resolveArtifactReaderLimits,
   type ArtifactReaderLimits,
 } from "../../domain/artifactReaderLimits.js";
@@ -432,8 +436,7 @@ const classifyRootFormat = async (
   readerLimits: ArtifactReaderLimits = resolveArtifactReaderLimits(),
 ): Promise<{
   readonly admission:
-    | ArtifactOccurrence["artifact_format"]
-    | ArtifactFormatAdmission;
+    ArtifactOccurrence["artifact_format"] | ArtifactFormatAdmission;
   readonly rootNativeFacts: ArtifactInventoryRootNativeFacts;
   readonly jvmClass?: JvmClassMetadata;
 }> => {
@@ -503,6 +506,17 @@ const classifyRootFormat = async (
       rootNativeFacts: NO_ROOT_NATIVE_FACTS,
     };
   }
+  if (endsInsideSqliteSignature(evidence.prefix, archiveBytes))
+    throw truncatedArtifact(
+      "sqlite",
+      `SQLite signature requires ${String(SQLITE_HEADER.length)} bytes; the file is ${String(archiveBytes)} bytes.`,
+      {
+        offset: 0,
+        field: "signature",
+        availableBytes: archiveBytes,
+        requiredBytes: SQLITE_HEADER.length,
+      },
+    );
   if (hasCutJvmClassMagic(evidence.prefix, archiveBytes))
     throw truncatedArtifact(
       "jvm-class",

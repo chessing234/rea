@@ -11,3 +11,12 @@ export const foreignHeaderPrefix = (prefix: Uint8Array): boolean =>
 
 export const hasSqliteHeader = (prefix: Uint8Array): boolean =>
   prefix.byteLength >= SQLITE_HEADER.length && !foreignHeaderPrefix(prefix);
+
+export const endsInsideSqliteSignature = (
+  prefix: Uint8Array,
+  fileSize: number,
+): boolean =>
+  prefix.byteLength > 0 &&
+  prefix.byteLength === fileSize &&
+  prefix.byteLength < SQLITE_HEADER.length &&
+  !foreignHeaderPrefix(prefix);

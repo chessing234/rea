@@ -97,7 +97,7 @@ import { hasDebPackageHeader } from "./deb/debPackage.js";
 import { hasHermesBytecodeHeader } from "./javascript/hermesBytecode.js";
 import { observePythonBytecodePrefix } from "./python/pythonBytecodeIdentity.js";
 import { hasEvtxHeader } from "./evtxArchive/evtxArchiveFormat.js";
-import { hasSqliteHeader } from "./sqliteFormat.js";
+import { endsInsideSqliteSignature, hasSqliteHeader } from "./sqliteFormat.js";
 import { recognizeTarPrefix, tarHeaderRefusal } from "./tarFormat.js";
 import {
   endsInsideDdsMagic,
@@ -437,7 +437,10 @@ export const ARTIFACT_FORMAT_RECOGNIZERS = [
     hasEvtxHeader(prefix, fileSize)
       ? { state: "recognized", format: "evtx" }
       : undefined,
-  when("sqlite", hasSqliteHeader),
+  ({ prefix, fileSize }) =>
+    hasSqliteHeader(prefix) || endsInsideSqliteSignature(prefix, fileSize)
+      ? { state: "recognized", format: "sqlite" }
+      : undefined,
   ({ prefix, fileSize }) =>
     hasHermesBytecodeHeader(prefix, fileSize)
       ? { state: "recognized", format: "hermes-bytecode" }

@@ -25,6 +25,7 @@ import {
   type RecognizedArtifactFormat,
 } from "./artifactFormatRecognition.js";
 import { MAX_KUBERNETES_AUDIT_LINE_BYTES } from "./artifactReaderLimits.js";
+import { SQLITE_HEADER } from "./sqliteFormat.js";
 import { KubernetesAuditEventProbe } from "./linux/kubernetesAuditEventProbe.js";
 import { KUBERNETES_AUDIT_JSON_DEPTH } from "./linux/kubernetesAuditRecord.js";
 import {
@@ -161,6 +162,25 @@ it.each([4, 8, 15])(
     expect(recognize(bytes)).toMatchObject(recognizedFormat("ines"));
   },
 );
+
+it.each([1, 4, 15])(
+  "recognizes a SQLite signature cut after %i bytes",
+  (length) => {
+    expect(
+      recognize(Buffer.from(SQLITE_HEADER, "latin1").subarray(0, length)),
+    ).toMatchObject(recognizedFormat("sqlite"));
+  },
+);
+
+it("keeps a SQLite signature prefix of a longer file unrecognized", () => {
+  expect(
+    recognizeArtifactFormat({
+      prefix: Buffer.from("SQLi", "latin1"),
+      fileSize: 8,
+      espFlashLayout: false,
+    }),
+  ).toBeUndefined();
+});
 
 it("recognizes a Lua precompiled chunk from its signature", () => {
   for (const version of ["5.1", "5.2", "5.3", "5.4"] as const)
