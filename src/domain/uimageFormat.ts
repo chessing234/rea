@@ -203,9 +203,9 @@ const UIMAGE_MAGIC_BYTES = Buffer.from(
 export const hasUImageMagic = (prefix: Buffer, fileSize: number): boolean => {
   const observed = prefix.subarray(0, UIMAGE_MAGIC_BYTES.length);
   return (
+    observed.length > 0 &&
     (observed.length === UIMAGE_MAGIC_BYTES.length ||
-      (fileSize === UIMAGE_MAGIC_BYTES.length - 1 &&
-        observed.length === fileSize)) &&
+      (fileSize === observed.length && fileSize < UIMAGE_MAGIC_BYTES.length)) &&
     observed.equals(UIMAGE_MAGIC_BYTES.subarray(0, observed.length))
   );
 };
