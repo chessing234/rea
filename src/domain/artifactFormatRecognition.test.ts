@@ -173,7 +173,14 @@ it("recognizes a Lua precompiled chunk from its signature", () => {
   ).toMatchObject(recognizedFormat("lua-bytecode"));
   expect(
     recognize(chunk.subarray(0, LUA_BYTECODE_RECOGNITION_BYTES - 1)),
-  ).not.toMatchObject(recognizedFormat("lua-bytecode"));
+  ).toMatchObject(recognizedFormat("lua-bytecode"));
+  expect(
+    recognizeArtifactFormat({
+      prefix: chunk.subarray(0, LUA_BYTECODE_RECOGNITION_BYTES - 1),
+      fileSize: chunk.length,
+      espFlashLayout: false,
+    }),
+  ).toBeUndefined();
 });
 
 it("recognizes a Nintendo 64 ROM in every byte order", () => {

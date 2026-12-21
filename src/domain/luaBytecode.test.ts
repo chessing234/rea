@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { luaBytecodeChunk } from "./luaBytecode.fixture.js";
 import {
+  endsInsideLuaSignature,
   hasLuaBytecodeHeader,
   LUA_BYTECODE_DEPTH_LIMIT,
   LUA_BYTECODE_MAX_DEPTH,
@@ -70,6 +71,12 @@ describe("hasLuaBytecodeHeader", () => {
       true,
     );
     expect(hasLuaBytecodeHeader(Buffer.from([0x1b, 0x4c, 0x75]))).toBe(false);
+    expect(endsInsideLuaSignature(Buffer.from([0x1b, 0x4c, 0x75]), 3)).toBe(
+      true,
+    );
+    expect(endsInsideLuaSignature(Buffer.from([0x1b, 0x4c, 0x75]), 4)).toBe(
+      false,
+    );
     expect(
       hasLuaBytecodeHeader(Buffer.from([0x1b, 0x4c, 0x4a, 0x02, 0x0a])),
     ).toBe(false);
@@ -220,6 +227,16 @@ describe("parseLuaBytecode refusals", () => {
     expect(refusal(bytes.subarray(0, 20)).failure).toMatchObject({
       kind: "truncated",
       field: "LUAC_INT",
+    });
+  });
+
+  it("refuses a chunk cut inside the Lua signature as truncated", () => {
+    expect(refusal(Buffer.from([0x1b, 0x4c, 0x75])).failure).toMatchObject({
+      kind: "truncated",
+      format: "lua-bytecode",
+      field: "signature",
+      offset: 0,
+      extent: { availableBytes: 3, requiredBytes: 4 },
     });
   });
 
