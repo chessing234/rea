@@ -30,7 +30,10 @@ const unsupported = (detail: string, at: FailureSite = {}) =>
 
 const NES_SIGNATURE = [0x4e, 0x45, 0x53, 0x1a] as const;
 
-const endsInsideInesSignature = (prefix: Buffer, fileSize: number): boolean =>
+export const endsInsideInesSignature = (
+  prefix: Buffer,
+  fileSize: number,
+): boolean =>
   prefix.length === fileSize &&
   fileSize > 0 &&
   fileSize < NES_SIGNATURE.length &&

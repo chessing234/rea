@@ -184,6 +184,13 @@ it.each([
 
 it.each([
   {
+    label: "cut signature",
+    modify: () => Buffer.from("NES"),
+    size: 3,
+    reason: "truncated iNES header",
+    kind: "truncated",
+  },
+  {
     label: "short header",
     modify: (bytes: Buffer) => bytes.subarray(0, 8),
     size: 8,

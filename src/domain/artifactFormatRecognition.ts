@@ -38,7 +38,11 @@ import {
   endsInsideGodotPckMagic,
   hasGodotPckHeader,
 } from "./godotPckFormat.js";
-import { nesContainerFormat, parseInesLayout } from "./inesContainer.js";
+import {
+  endsInsideInesSignature,
+  nesContainerFormat,
+  parseInesLayout,
+} from "./inesContainer.js";
 import { type MegaDriveLayout, recognizeMegaDriveRom } from "./megaDriveRom.js";
 import { hasGameBoyRomSignature } from "./gameBoyRomHeader.js";
 import { gbaRomRecognition } from "./gbaRomHeader.js";
@@ -224,7 +228,11 @@ const hasLabviewRsrcHeader = (prefix: Buffer, fileSize: number): boolean =>
 
 export const ARTIFACT_FORMAT_RECOGNIZERS = [
   ({ prefix, fileSize }) => {
-    if (nesContainerFormat(prefix) === undefined) return undefined;
+    if (
+      nesContainerFormat(prefix) === undefined &&
+      !endsInsideInesSignature(prefix, fileSize)
+    )
+      return undefined;
     const layout = parseInesLayout(prefix, fileSize);
     return layout.ok ||
       (layout.error.kind === "truncated" && layout.error.field === "header")

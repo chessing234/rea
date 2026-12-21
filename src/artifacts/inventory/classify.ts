@@ -13,7 +13,10 @@ import {
   artifactFormatFailure,
   truncatedArtifact,
 } from "../../resources/index.js";
-import { nesContainerFormat } from "../../domain/inesContainer.js";
+import {
+  endsInsideInesSignature,
+  nesContainerFormat,
+} from "../../domain/inesContainer.js";
 import {
   resolveArtifactReaderLimits,
   type ArtifactReaderLimits,
@@ -432,8 +435,7 @@ const classifyRootFormat = async (
   readerLimits: ArtifactReaderLimits = resolveArtifactReaderLimits(),
 ): Promise<{
   readonly admission:
-    | ArtifactOccurrence["artifact_format"]
-    | ArtifactFormatAdmission;
+    ArtifactOccurrence["artifact_format"] | ArtifactFormatAdmission;
   readonly rootNativeFacts: ArtifactInventoryRootNativeFacts;
   readonly jvmClass?: JvmClassMetadata;
 }> => {
@@ -526,7 +528,10 @@ const classifyRootFormat = async (
       rootNativeFacts: NO_ROOT_NATIVE_FACTS,
       jvmClass,
     };
-  if (nesContainerFormat(evidence.prefix) !== undefined)
+  if (
+    nesContainerFormat(evidence.prefix) !== undefined ||
+    endsInsideInesSignature(evidence.prefix, archiveBytes)
+  )
     return { admission: "ines", rootNativeFacts: NO_ROOT_NATIVE_FACTS };
   const mzTruncation = dosMzFixedHeaderTruncation(
     evidence.prefix,
