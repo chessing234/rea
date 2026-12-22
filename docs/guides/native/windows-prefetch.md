@@ -37,7 +37,9 @@ complete record.
 
 An uncompressed Prefetch file starts with a little-endian version DWORD and the
 four-byte `SCCA` signature. Recognition reads that prefix only, so the file name
-does not matter. A compressed container replaces the whole header with `MAM` at
+does not matter. A file that ends inside `SCCA` after a supported version DWORD
+is still recognized, and inspection reports truncated with the available and
+required byte counts. A compressed container replaces the whole header with `MAM` at
 offset 0. If a fourth byte is present, it must be `0x04` (8-byte header)
 or `0x84` (12-byte header including a checksum). A file containing only the
 three `MAM` bytes is also recognized: `inspect-artifact --json` reports

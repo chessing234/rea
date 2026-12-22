@@ -376,6 +376,32 @@ it("does not claim bytes that lack a Prefetch signature", async () => {
   }
 });
 
+it("reports a Prefetch file that ends inside SCCA as truncated", async () => {
+  const bytes = Buffer.alloc(6);
+  bytes.writeUInt32LE(23, 0);
+  Buffer.from("SC", "ascii").copy(bytes, 4);
+  const path = await writePrefetch("cut-scca.pf", bytes);
+  expect(await parseBinaryTarget(path)).toMatchObject({
+    ok: true,
+    value: { kind: "archive", format: "windows-prefetch" },
+  });
+  const reader = new WindowsPrefetchArtifactReader(path);
+  try {
+    await expect(inventory(reader)).rejects.toMatchObject({
+      reason: "truncated",
+      parseFailure: {
+        kind: "truncated",
+        format: "windows-prefetch",
+        field: "signature",
+        offset: 4,
+        extent: { availableBytes: 6, requiredBytes: 8 },
+      },
+    });
+  } finally {
+    await reader.close();
+  }
+});
+
 it("locates a malformed signature after a valid generation", async () => {
   const bytes = prefetchFixture({ version: "23" });
   bytes.write("BAD!", 4);

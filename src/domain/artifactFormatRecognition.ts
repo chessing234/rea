@@ -403,10 +403,10 @@ export const ARTIFACT_FORMAT_RECOGNIZERS = [
       : { state: "refused", format: "esp-image", reason: ESP8266_REFUSAL };
   },
   when("fit", hasFitImagesNode),
-  when(
-    "windows-prefetch",
-    (prefix) => hasPrefetchSignature(prefix) || hasMamSignature(prefix),
-  ),
+  ({ prefix, fileSize }) =>
+    hasPrefetchSignature(prefix, fileSize) || hasMamSignature(prefix)
+      ? { state: "recognized", format: "windows-prefetch" }
+      : undefined,
   ({ prefix, fileSize }) =>
     swfSignature(prefix) !== undefined ||
     truncatedSwfSignature(prefix, fileSize) !== undefined

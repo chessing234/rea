@@ -191,6 +191,17 @@ it("recognizes a Prefetch header and its MAM container by signature", () => {
     expect(recognize(bytes)).toMatchObject(
       recognizedFormat("windows-prefetch"),
     );
+  const cut = Buffer.alloc(6);
+  cut.writeUInt32LE(23, 0);
+  Buffer.from("SC", "ascii").copy(cut, 4);
+  expect(recognize(cut)).toMatchObject(recognizedFormat("windows-prefetch"));
+  expect(
+    recognizeArtifactFormat({
+      prefix: cut,
+      fileSize: 16,
+      espFlashLayout: false,
+    }),
+  ).not.toMatchObject(recognizedFormat("windows-prefetch"));
 });
 
 it("refuses an odd or implausible Nintendo 64 image and still names an oversized one", () => {

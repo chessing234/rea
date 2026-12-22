@@ -81,9 +81,27 @@ const readVersionTag = (reader: BinaryReader): PrefetchVersion | null => {
     : null;
 };
 
-export const hasPrefetchSignature = (prefix: Uint8Array): boolean => {
+const endsInsideScca = (bytes: Uint8Array, fileSize: number): boolean => {
+  if (
+    fileSize <= SIGNATURE_OFFSET ||
+    fileSize >= SIGNATURE_OFFSET + SIGNATURE.length
+  )
+    return false;
+  if (bytes.length !== fileSize) return false;
+  const observed = bytes.subarray(SIGNATURE_OFFSET);
+  return (
+    observed.length > 0 &&
+    SIGNATURE.subarray(0, observed.length).equals(observed)
+  );
+};
+
+export const hasPrefetchSignature = (
+  prefix: Uint8Array,
+  fileSize = prefix.length,
+): boolean => {
   const reader = readerFor(prefix);
-  return readVersionTag(reader) !== null && hasScca(reader.bytes);
+  if (readVersionTag(reader) === null) return false;
+  return hasScca(reader.bytes) || endsInsideScca(prefix, fileSize);
 };
 
 const hasScca = (bytes: Buffer): boolean =>
@@ -181,6 +199,19 @@ const decodePrefetchHeader = (
       field: "version",
       offset: 0,
     });
+  if (endsInsideScca(bytes, fileBytes) || endsInsideScca(bytes, bytes.length))
+    throw truncatedInput(
+      FORMAT,
+      "The file ends inside the Prefetch signature.",
+      {
+        field: "signature",
+        offset: SIGNATURE_OFFSET,
+        extent: {
+          availableBytes: bytes.length,
+          requiredBytes: SIGNATURE_OFFSET + SIGNATURE.length,
+        },
+      },
+    );
   if (!hasScca(bytes))
     throw malformedInput(FORMAT, 'The Prefetch signature is not "SCCA".', {
       field: "signature",
