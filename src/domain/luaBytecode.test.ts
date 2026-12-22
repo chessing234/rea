@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { luaBytecodeChunk } from "./luaBytecode.fixture.js";
 import {
+  endsInsideLuaBytecodeSignature,
   hasLuaBytecodeHeader,
   LUA_BYTECODE_DEPTH_LIMIT,
   LUA_BYTECODE_MAX_DEPTH,
@@ -70,6 +71,12 @@ describe("hasLuaBytecodeHeader", () => {
       true,
     );
     expect(hasLuaBytecodeHeader(Buffer.from([0x1b, 0x4c, 0x75]))).toBe(false);
+    expect(
+      endsInsideLuaBytecodeSignature(Buffer.from([0x1b, 0x4c, 0x75]), 3),
+    ).toBe(true);
+    expect(
+      endsInsideLuaBytecodeSignature(Buffer.from([0x1b, 0x4c, 0x75]), 4),
+    ).toBe(false);
     expect(
       hasLuaBytecodeHeader(Buffer.from([0x1b, 0x4c, 0x4a, 0x02, 0x0a])),
     ).toBe(false);

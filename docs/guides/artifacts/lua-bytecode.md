@@ -8,6 +8,8 @@ one function can be hashed and extracted on its own. Nothing is executed and
 no Lua installation is needed.
 
 The four-byte signature `\x1bLua` (`1b 4c 75 61`) selects this reader.
+A file that ends inside that signature is still recognized, and
+inspection reports truncated with the available and required byte counts.
 LuaJIT chunks (`\x1bLJ`) use a different signature. If the chunk ends
 after the signature, the reader reports a truncated version byte at
 offset 4. A version outside `0x51`-`0x54` is refused as unsupported.

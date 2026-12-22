@@ -44,7 +44,10 @@ import { hasGameBoyRomSignature } from "./gameBoyRomHeader.js";
 import { gbaRomRecognition } from "./gbaRomHeader.js";
 import { n64RomRecognition } from "./n64Rom.js";
 import { psxExeRecognition } from "./psxExe.js";
-import { hasLuaBytecodeHeader } from "./luaBytecode.js";
+import {
+  endsInsideLuaBytecodeSignature,
+  hasLuaBytecodeHeader,
+} from "./luaBytecode.js";
 import { hasNdsHeader } from "./ndsRom.js";
 import {
   hasIso9660Signature,
@@ -461,7 +464,11 @@ export const ARTIFACT_FORMAT_RECOGNIZERS = [
     hasBamlHeader(prefix, fileSize)
       ? { state: "recognized", format: "baml" }
       : undefined,
-  when("lua-bytecode", hasLuaBytecodeHeader),
+  ({ prefix, fileSize }) =>
+    hasLuaBytecodeHeader(prefix) ||
+    endsInsideLuaBytecodeSignature(prefix, fileSize)
+      ? { state: "recognized", format: "lua-bytecode" }
+      : undefined,
   when("python-pyc", (prefix) => {
     const observed = observePythonBytecodePrefix(prefix);
     return observed.state === "framed" && observed.identity !== null;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Report a Lua chunk that ends inside its four-byte signature as truncated.
+
 - Show suggestions and help faster when you mistype a top-level `rea` command.
 
 - Print Markdown and structured `rea --llms` indexes faster using command details recorded during the build.

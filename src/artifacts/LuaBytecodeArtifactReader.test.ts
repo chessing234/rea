@@ -125,6 +125,33 @@ it("inventories a Lua chunk and extracts each prototype's code", async () => {
   }
 });
 
+it("auto-detects a Lua chunk cut inside its signature and reports truncation", async () => {
+  const bytes = Buffer.from([0x1b, 0x4c, 0x75]);
+  const path = await createTestTempFile(
+    "rea-lua-cut-signature-",
+    "chunk",
+    bytes,
+  );
+  expect(await parseBinaryTarget(path)).toMatchObject({
+    ok: true,
+    value: { kind: "archive", format: "lua-bytecode" },
+  });
+  const result = await readArtifactEntriesWithFailure(
+    new LuaBytecodeArtifactReader(path),
+  );
+  expect(result.entries).toEqual([]);
+  expect(result.failure).toMatchObject({
+    reason: "truncated",
+    parseFailure: {
+      kind: "truncated",
+      format: "lua-bytecode",
+      field: "signature",
+      offset: 0,
+      extent: { availableBytes: 3, requiredBytes: 4 },
+    },
+  });
+});
+
 it("auto-detects a magic-only Lua chunk and reports its short header as truncated", async () => {
   const bytes = Buffer.from([0x1b, 0x4c, 0x75, 0x61]);
   const path = await createTestTempFile("rea-lua-short-", "chunk", bytes);
