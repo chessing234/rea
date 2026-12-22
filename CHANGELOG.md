@@ -2,11 +2,9 @@
 
 ## Unreleased
 
-<<<<<<< HEAD
-- Show suggestions and help faster when you mistype a top-level `rea` command.
-=======
 - Report an uncompressed Prefetch file that ends inside `SCCA` as truncated.
->>>>>>> 64316d6 (fix(windows-prefetch): report a file cut inside SCCA as truncated)
+
+- Show suggestions and help faster when you mistype a top-level `rea` command.
 
 - Print Markdown and structured `rea --llms` indexes faster using command details recorded during the build.
 
