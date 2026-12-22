@@ -6,6 +6,17 @@ export const AR_MAGIC = Buffer.from("!<arch>\n", "ascii");
 const THIN_MAGIC = Buffer.from("!<thin>\n", "ascii");
 export const AR_HEADER_BYTES = 60;
 
+const matchesMagicPrefix = (
+  prefix: Uint8Array,
+  magic: Uint8Array,
+  length: number,
+): boolean => {
+  if (prefix.length < length) return false;
+  for (let index = 0; index < length; index += 1)
+    if (prefix[index] !== magic[index]) return false;
+  return true;
+};
+
 export const arArchiveKind = (
   prefix: Uint8Array,
 ): "regular" | "thin" | undefined => {
@@ -14,6 +25,16 @@ export const arArchiveKind = (
   if (THIN_MAGIC.every((byte, index) => prefix[index] === byte)) return "thin";
   return undefined;
 };
+
+export const endsInsideArMagic = (
+  prefix: Uint8Array,
+  fileSize: number,
+): boolean =>
+  fileSize > 0 &&
+  fileSize < AR_MAGIC.length &&
+  prefix.length === fileSize &&
+  (matchesMagicPrefix(prefix, AR_MAGIC, fileSize) ||
+    matchesMagicPrefix(prefix, THIN_MAGIC, fileSize));
 
 const numberField = (
   text: string,

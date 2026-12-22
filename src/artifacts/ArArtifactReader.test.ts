@@ -792,6 +792,60 @@ it("reports a member header cut short after the magic as truncated", async () =>
   });
 });
 
+it("reports a file that ends inside the Unix ar signature as truncated", async () => {
+  const path = await createTestTempFile(
+    "rea-ar-cut-signature-",
+    "archive.bin",
+    Buffer.from("!<ar"),
+  );
+  expect(await parseBinaryTarget(path)).toMatchObject({
+    ok: true,
+    value: { kind: "archive", format: "ar" },
+  });
+  const reader = new ArArtifactReader(path);
+  try {
+    await expect(collectEntriesWithCoverage(reader)).rejects.toMatchObject({
+      reason: "truncated",
+      parseFailure: {
+        kind: "truncated",
+        format: "ar",
+        field: "signature",
+        offset: 0,
+        extent: { availableBytes: 4, requiredBytes: 8 },
+      },
+    });
+  } finally {
+    await reader.close();
+  }
+});
+
+it("reports a file that ends inside the Unix ar signature as truncated", async () => {
+  const path = await createTestTempFile(
+    "rea-ar-cut-signature-",
+    "archive.bin",
+    Buffer.from("!<ar"),
+  );
+  expect(await parseBinaryTarget(path)).toMatchObject({
+    ok: true,
+    value: { kind: "archive", format: "ar" },
+  });
+  const reader = new ArArtifactReader(path);
+  try {
+    await expect(collectEntriesWithCoverage(reader)).rejects.toMatchObject({
+      reason: "truncated",
+      parseFailure: {
+        kind: "truncated",
+        format: "ar",
+        field: "signature",
+        offset: 0,
+        extent: { availableBytes: 4, requiredBytes: 8 },
+      },
+    });
+  } finally {
+    await reader.close();
+  }
+});
+
 it("retains readable members and inventory facts before a truncated ar header", async () => {
   const member = arMember("first.o/", "ok");
   const result = await inspect(arFile(member, Buffer.from("cut.o/")));

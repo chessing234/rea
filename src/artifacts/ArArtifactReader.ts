@@ -7,6 +7,7 @@ import {
   AR_HEADER_BYTES,
   AR_MAGIC,
   arArchiveKind,
+  endsInsideArMagic,
   readArMember,
   AR_BSD_SYMBOL_NAMES,
   COFF_EC_INDEX,
@@ -73,7 +74,19 @@ export class ArArtifactReader extends PositionalArtifactReader<
       fileSize,
       signal,
     );
-    const archiveKind = arArchiveKind(await readPrefix(0, AR_MAGIC.length));
+    const signature = await readPrefix(0, AR_MAGIC.length);
+    if (endsInsideArMagic(signature, fileSize))
+      throw truncatedArtifact(
+        this.format,
+        `Unix ar signature needs ${String(AR_MAGIC.length)} bytes; the file ends at offset ${String(fileSize)}`,
+        {
+          offset: 0,
+          field: "signature",
+          availableBytes: fileSize,
+          requiredBytes: AR_MAGIC.length,
+        },
+      );
+    const archiveKind = arArchiveKind(signature);
     if (archiveKind === undefined)
       throw malformedArtifact(this.format, "Invalid Unix ar signature");
 

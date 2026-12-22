@@ -2,6 +2,8 @@
 
 Use `rea inspect-artifact libexample.a --json` or MCP `inspect_artifact` to
 inventory a local Unix ar archive. Recognition uses the archive signature.
+A file that ends inside `!<arch>\n` or `!<thin>\n` is still recognized, and
+inspection reports truncated with the available and required byte counts.
 Debian packages keep their dedicated inspection route.
 
 The inventory records member names, byte ranges and the mode, owner IDs and

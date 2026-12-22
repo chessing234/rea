@@ -885,8 +885,17 @@ it("recognizes ordinary and thin ar without mistaking late Debian markers for pa
     lateDebianBinary,
     Buffer.from("!<arch>\n"),
     Buffer.from("!<thin>\n"),
+    Buffer.from("!<ar"),
+    Buffer.from("!<thi"),
   ])
     expect(recognize(bytes)).toMatchObject(recognizedFormat("ar"));
+  expect(
+    recognizeArtifactFormat({
+      prefix: Buffer.from("!<ar"),
+      fileSize: 16,
+      espFlashLayout: false,
+    }),
+  ).not.toMatchObject(recognizedFormat("ar"));
 });
 
 it("recognizes a .NET resource set by its magic and ResourceManager header", () => {
