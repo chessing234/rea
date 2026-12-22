@@ -173,6 +173,13 @@ it("recognizes a Lua precompiled chunk from its signature", () => {
   ).toMatchObject(recognizedFormat("lua-bytecode"));
   expect(
     recognize(chunk.subarray(0, LUA_BYTECODE_RECOGNITION_BYTES - 1)),
+  ).toMatchObject(recognizedFormat("lua-bytecode"));
+  expect(
+    recognizeArtifactFormat({
+      prefix: chunk.subarray(0, LUA_BYTECODE_RECOGNITION_BYTES - 1),
+      fileSize: chunk.length,
+      espFlashLayout: false,
+    }),
   ).not.toMatchObject(recognizedFormat("lua-bytecode"));
 });
 

@@ -46,6 +46,15 @@ export const hasLuaBytecodeHeader = (prefix: Uint8Array): boolean =>
   prefix.length >= LUA_BYTECODE_RECOGNITION_BYTES &&
   SIGNATURE.every((byte, index) => prefix[index] === byte);
 
+export const endsInsideLuaBytecodeSignature = (
+  prefix: Uint8Array,
+  fileSize: number,
+): boolean =>
+  fileSize > 0 &&
+  fileSize < LUA_BYTECODE_RECOGNITION_BYTES &&
+  prefix.length === fileSize &&
+  SIGNATURE.slice(0, fileSize).every((byte, index) => prefix[index] === byte);
+
 const sizesSchema = z.strictObject({
   int: uint8.nullable(),
   size_t: uint8.nullable(),
@@ -274,6 +283,19 @@ const assertDeclaredSizes = (
 };
 
 const parseHeader = (bytes: Uint8Array): HeaderFacts => {
+  if (endsInsideLuaBytecodeSignature(bytes, bytes.length))
+    throw truncatedInput(
+      LUA_BYTECODE_FORMAT,
+      "Lua chunk signature is missing its remaining bytes",
+      {
+        offset: 0,
+        field: "signature",
+        extent: {
+          availableBytes: bytes.length,
+          requiredBytes: LUA_BYTECODE_RECOGNITION_BYTES,
+        },
+      },
+    );
   if (!hasLuaBytecodeHeader(bytes))
     throw unrecognizedInput(
       LUA_BYTECODE_FORMAT,
